@@ -554,7 +554,8 @@ bool CoordinatorImp::CreateGame() {
     // Create the game with the first client.
     Agent* firstClient = agents_.front();
     return firstClient->Control()->CreateGame(game_settings_.map_name, game_settings_.player_setup,
-                                              process_settings_.realtime);
+                                              process_settings_.realtime, game_settings_.random_seed,
+                                              game_settings_.disable_fog);
 }
 
 bool CoordinatorImp::JoinGame() {
@@ -968,6 +969,14 @@ void Coordinator::AddCommandLine(const std::string& option) {
 
 void Coordinator::SetRawAffectsSelection(bool value) {
     imp_->game_settings_.raw_affects_selection = value;
+}
+
+void Coordinator::SetRandomSeed(uint32_t seed) {
+    imp_->game_settings_.random_seed = seed;
+}
+
+void Coordinator::SetDisableFog(bool value) {
+    imp_->game_settings_.disable_fog = value;
 }
 
 void Coordinator::SetFullScreen(bool value) {

@@ -110,6 +110,13 @@ public:
     //! Useful to reduce the number of actions, but may complicate the debugging process.
     void SetRawAffectsSelection(bool value);
 
+    //! Fixes the game's random number generator so a game can be repeated. Call before StartGame.
+    // \param seed The seed passed to the game when it is created.
+    void SetRandomSeed(uint32_t seed);
+
+    //! Removes fog of war for all players. Only for local debugging games. Call before StartGame.
+    void SetDisableFog(bool value);
+
     //! Specifies whether the game should run in fullscreen or not.
     //! This usually indicates that a real player (the first registered participant) is using the first launched
     //! instance to play (the first registered participant). The game will be launched in the windowed mode

@@ -100,6 +100,10 @@ public:
     //!< \return List of effects.
     virtual const std::vector<Effect>& GetEffects() const = 0;
 
+    //! Gets the commands the game rejected during the last step, with the reason for each.
+    //!< \return List of action errors.
+    virtual const std::vector<ActionError>& GetActionErrors() const = 0;
+
     //! Gets all upgrades.
     //!< \return List of upgrades.
     virtual const std::vector<UpgradeID>& GetUpgrades() const = 0;

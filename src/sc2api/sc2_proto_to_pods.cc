@@ -312,6 +312,9 @@ bool Convert(const ObservationRawPtr& observation_raw, UnitPool& unit_pool, uint
         }
 
         unit->is_powered = observation_unit.is_powered();
+        unit->is_active = observation_unit.is_active();
+        unit->buff_duration_remain = observation_unit.buff_duration_remain();
+        unit->buff_duration_max = observation_unit.buff_duration_max();
         unit->is_alive = true;
         if (unit->last_seen_game_loop < prev_game_loop)
             unit_pool.AddUnitEnteredVision(unit);

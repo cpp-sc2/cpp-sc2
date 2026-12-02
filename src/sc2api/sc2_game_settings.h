@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -95,6 +97,10 @@ struct GameSettings {
     std::vector<PlayerSetup> player_setup;
     Ports ports;
     bool raw_affects_selection = false;
+    //! Seed for the game's random number generator. Unset lets the game pick one.
+    std::optional<uint32_t> random_seed;
+    //! Remove fog of war for all players. Only for local debugging games.
+    bool disable_fog = false;
 };
 
 //! Settings for starting a replay.

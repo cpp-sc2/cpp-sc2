@@ -179,6 +179,12 @@ public:
     std::vector<BuffID> buffs;
     //! Whether the unit is powered by a pylon.
     bool is_powered;
+    //! Whether a structure is training or researching (it shows its working animation).
+    bool is_active = false;
+    //! Game loops left on the unit's timed buff or lifetime (e.g. chrono boost, MULE, broodling). 0 when none.
+    int32_t buff_duration_remain = 0;
+    //! Total game loops of that buff or lifetime. 0 when none.
+    int32_t buff_duration_max = 0;
 
     //! Whether the unit is alive or not.
     bool is_alive;

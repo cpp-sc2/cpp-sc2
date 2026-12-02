@@ -91,6 +91,7 @@ public:
     SpatialActions rendered_actions_;
     std::vector<PowerSource> power_sources_;
     std::vector<Effect> effects_;
+    std::vector<ActionError> action_errors_;
     std::vector<UpgradeID> upgrades_;
     std::vector<UpgradeID> upgrades_previous_;
     std::vector<ChatMessage> chat_;
@@ -164,6 +165,9 @@ public:
     }
     const std::vector<Effect>& GetEffects() const final {
         return effects_;
+    }
+    const std::vector<ActionError>& GetActionErrors() const final {
+        return action_errors_;
     }
     const std::vector<UpgradeID>& GetUpgrades() const final {
         return upgrades_;
@@ -615,6 +619,13 @@ bool ObservationImp::UpdateObservation() {
     chat_.clear();
     for (const auto& message : response_->chat()) {
         chat_.push_back({message.player_id(), message.message()});
+    }
+
+    action_errors_.clear();
+    action_errors_.reserve(response_->action_errors_size());
+    for (const auto& error : response_->action_errors()) {
+        action_errors_.push_back({error.unit_tag(), static_cast<uint32_t>(error.ability_id()),
+                                  static_cast<uint32_t>(error.result())});
     }
 
     ObservationRawPtr observation_raw;
@@ -1429,7 +1440,8 @@ public:
 
     virtual bool RemoteSaveMap(const void* data, int data_size, std::string remote_path) override;
     bool Connect(const std::string& address, int port, int timeout_ms) override;
-    bool CreateGame(const std::string& map_name, const std::vector<PlayerSetup>& players, bool realtime) override;
+    bool CreateGame(const std::string& map_name, const std::vector<PlayerSetup>& players, bool realtime,
+                    std::optional<uint32_t> random_seed = std::nullopt, bool disable_fog = false) override;
 
     bool RequestJoinGame(PlayerSetup setup, const InterfaceSettings& settings, const Ports& ports = Ports(),
                          bool raw_affects_selection = false) override;
@@ -1625,7 +1637,8 @@ void ControlImp::ResolveMap(const std::string& map_name, SC2APIProtocol::Request
     local_map->set_map_path(map_name);
 }
 
-bool ControlImp::CreateGame(const std::string& map_name, const std::vector<PlayerSetup>& players, bool realtime) {
+bool ControlImp::CreateGame(const std::string& map_name, const std::vector<PlayerSetup>& players, bool realtime,
+                            std::optional<uint32_t> random_seed, bool disable_fog) {
     GameRequestPtr request = proto_.MakeRequest();
     SC2APIProtocol::RequestCreateGame* request_create_game = request->mutable_create_game();
     ResolveMap(map_name, request_create_game);
@@ -1639,6 +1652,12 @@ bool ControlImp::CreateGame(const std::string& map_name, const std::vector<Playe
     }
 
     request_create_game->set_realtime(realtime);
+    if (random_seed) {
+        request_create_game->set_random_seed(*random_seed);
+    }
+    if (disable_fog) {
+        request_create_game->set_disable_fog(true);
+    }
 
     if (!proto_.SendRequest(request)) {
         return false;

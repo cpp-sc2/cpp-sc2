@@ -8,6 +8,7 @@
 #include "sc2_gametypes.h"
 #include "sc2_proto_interface.h"
 #include "sc2_typeenums.h"
+#include "sc2_unit.h"
 
 namespace sc2 {
 
@@ -281,9 +282,30 @@ struct Effect {
     //! All the positions that this effect is impacting on the map.
     //! eg. The Lurker's attack impacts multiple positions in a line.
     std::vector<Point2D> positions;
+    //! Relationship of the effect's owner to this player. Neutral when the game does not report it.
+    Unit::Alliance alliance = Unit::Alliance::Neutral;
+    //! Player ID of the effect's owner. 0 when the game does not report it.
+    int owner = 0;
+    //! Radius of this effect instance. 0 when the game does not report it; EffectData::radius
+    //! holds the static default for the effect type.
+    float radius = 0.0F;
 
     void ReadFromProto(const SC2APIProtocol::Effect& effect);
 };
+
+//! A command the game rejected during the previous step.
+struct ActionError {
+    //! Unit the command was issued to. Only set for raw-interface commands.
+    Tag unit_tag = NullTag;
+    //! Ability of the rejected command, as it was sent.
+    AbilityID ability_id = ABILITY_ID::INVALID;
+    //! Why the command failed: the protocol's ActionResult value (e.g. NotEnoughMinerals).
+    //! Use ActionResultToString() for a readable name.
+    uint32_t result = 0;
+};
+
+//! Name of a protocol ActionResult value, e.g. "NotEnoughMinerals". Empty for unknown values.
+std::string ActionResultToString(uint32_t result);
 
 AbilityID GetGeneralizedAbilityID(uint32_t ability_id, const ObservationInterface& observation);
 

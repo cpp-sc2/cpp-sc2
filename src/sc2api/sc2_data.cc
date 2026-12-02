@@ -385,6 +385,33 @@ void Effect::ReadFromProto(const SC2APIProtocol::Effect& effect) {
         const SC2APIProtocol::Point2D& pos = effect.pos(i);
         positions.push_back(Point2D(pos.x(), pos.y()));
     }
+
+    alliance = Unit::Alliance::Neutral;
+    if (effect.has_alliance()) {
+        switch (effect.alliance()) {
+            case SC2APIProtocol::Alliance::Self:
+                alliance = Unit::Alliance::Self;
+                break;
+            case SC2APIProtocol::Alliance::Ally:
+                alliance = Unit::Alliance::Ally;
+                break;
+            case SC2APIProtocol::Alliance::Enemy:
+                alliance = Unit::Alliance::Enemy;
+                break;
+            case SC2APIProtocol::Alliance::Neutral:
+                break;
+        }
+    }
+    owner = effect.owner();
+    radius = effect.radius();
+}
+
+std::string ActionResultToString(uint32_t result) {
+    const int value = static_cast<int>(result);
+    if (!SC2APIProtocol::ActionResult_IsValid(value)) {
+        return {};
+    }
+    return SC2APIProtocol::ActionResult_Name(static_cast<SC2APIProtocol::ActionResult>(value));
 }
 
 AbilityID GetGeneralizedAbilityID(uint32_t ability_id, const ObservationInterface& observation) {
